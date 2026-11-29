@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useState,
 } from "react";
@@ -9,21 +7,8 @@ import {
 import type { ReactNode } from "react";
 import { authAPI } from "../services/api";
 import type { AuthUser } from "../services/api";
-
-interface AuthContextType {
-  user: AuthUser | null;
-  token: string | null;
-  loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (
-    name: string,
-    email: string,
-    password: string
-  ) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from "./auth-context";
+import { isInvalidSessionError } from "./sessionRestore";
 
 const TOKEN_KEY = "scamshield_token";
 
@@ -33,11 +18,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.getItem(TOKEN_KEY)
   );
   const [loading, setLoading] = useState(true);
+  const [sessionRestoreError, setSessionRestoreError] = useState<string | null>(
+    null
+  );
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+    setSessionRestoreError(null);
   }, []);
 
   useEffect(() => {
@@ -45,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function restoreSession() {
       if (!token) {
+        setSessionRestoreError(null);
         setLoading(false);
         return;
       }
@@ -54,10 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (active) {
           setUser(response.user);
+          setSessionRestoreError(null);
         }
-      } catch {
+      } catch (error) {
         if (active) {
-          clearSession();
+          if (isInvalidSessionError(error)) {
+            clearSession();
+          } else {
+            setSessionRestoreError(
+              "Your saved sign-in could not be verified right now. It has been kept; try again when the service is available."
+            );
+          }
         }
       } finally {
         if (active) {
@@ -83,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, response.token);
     setToken(response.token);
     setUser(response.user);
+    setSessionRestoreError(null);
   };
 
   const register = async (
@@ -99,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, response.token);
     setToken(response.token);
     setUser(response.user);
+    setSessionRestoreError(null);
   };
 
   const logout = () => {
@@ -107,19 +106,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, loading, login, register, logout }}
+      value={{
+        user,
+        token,
+        loading,
+        sessionRestoreError,
+        login,
+        register,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
-  }
-
-  return context;
 }

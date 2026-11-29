@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import { riskBands } from "../utils/risk";
 
 const HowItWorks = () => {
   return (
@@ -182,30 +183,15 @@ const HowItWorks = () => {
           </div>
 
           <div className="risk-scale">
-            <div className="risk-scale-item safe">
-              <strong>0–20</strong>
-              <span>Very low</span>
-            </div>
-
-            <div className="risk-scale-item low">
-              <strong>21–40</strong>
-              <span>Low</span>
-            </div>
-
-            <div className="risk-scale-item moderate">
-              <strong>41–60</strong>
-              <span>Moderate</span>
-            </div>
-
-            <div className="risk-scale-item high">
-              <strong>61–80</strong>
-              <span>High</span>
-            </div>
-
-            <div className="risk-scale-item critical">
-              <strong>81–100</strong>
-              <span>Critical</span>
-            </div>
+            {riskBands.map((band) => (
+              <div
+                className={`risk-scale-item ${band.scaleClass}`}
+                key={band.level}
+              >
+                <strong>{band.range}</strong>
+                <span>{band.level}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

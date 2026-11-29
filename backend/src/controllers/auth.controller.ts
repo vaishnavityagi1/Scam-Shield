@@ -1,22 +1,33 @@
+
 import { Request, Response, NextFunction } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
 import { User } from "../models/User";
 import { AuthRequest } from "../middleware/auth.middleware";
 
-const createToken = (userId: string): string => {
+const generateToken = (userId: string): string => {
   const secret = process.env.JWT_SECRET;
 
-  if (!secret || secret.length < 32) {
-    throw new Error("JWT_SECRET must be at least 32 characters");
+  if (!secret) {
+    throw new Error("JWT_SECRET is not configured");
   }
 
-  const expiresIn =
-    (process.env.JWT_EXPIRES_IN || "1d") as jwt.SignOptions["expiresIn"];
-
-  return jwt.sign({ userId }, secret, { expiresIn });
+  return jwt.sign({ userId }, secret, {
+    expiresIn: "7d",
+  });
 };
+
+const toSafeUser = (user: {
+  _id: unknown;
+  name: string;
+  email: string;
+  createdAt: Date;
+}) => ({
+  id: String(user._id),
+  name: user.name,
+  email: user.email,
+  createdAt: user.createdAt.toISOString(),
+});
 
 export const register = async (
   req: Request,
@@ -24,18 +35,23 @@ export const register = async (
   next: NextFunction
 ) => {
   try {
+    // Validate JWT secret before accessing the database.
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
     const { name, email, password } = req.body;
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = String(email).trim().toLowerCase();
 
     const existingUser = await User.findOne({
-      email: normalizedEmail
+      email: normalizedEmail,
     });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "An account with this email already exists"
+        message: "An account with this email already exists",
       });
     }
 
@@ -44,23 +60,18 @@ export const register = async (
     const user = await User.create({
       name,
       email: normalizedEmail,
-      password: hashedPassword
+      password: hashedPassword,
     });
 
-    const token = createToken(user.id);
+    const token = generateToken(String(user._id));
 
     return res.status(201).json({
       success: true,
-      message: "Account created successfully",
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email
-      }
+      user: toSafeUser(user),
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
@@ -70,18 +81,22 @@ export const login = async (
   next: NextFunction
 ) => {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
     const { email, password } = req.body;
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = String(email).trim().toLowerCase();
 
     const user = await User.findOne({
-      email: normalizedEmail
+      email: normalizedEmail,
     }).select("+password");
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
@@ -93,24 +108,19 @@ export const login = async (
     if (!passwordMatches) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
-    const token = createToken(user.id);
+    const token = generateToken(String(user._id));
 
     return res.status(200).json({
       success: true,
-      message: "Login successful",
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email
-      }
+      user: toSafeUser(user),
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
@@ -120,22 +130,27 @@ export const getMe = async (
   next: NextFunction
 ) => {
   try {
-    const user = await User.findById(req.userId).select(
-      "name email createdAt"
-    );
+    if (!req.userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const user = await User.findById(req.userId);
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     return res.status(200).json({
       success: true,
-      user
+      user: toSafeUser(user),
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };

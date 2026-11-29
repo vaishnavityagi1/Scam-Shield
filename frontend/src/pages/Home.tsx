@@ -7,14 +7,17 @@ import {
   MessageSquare,
   Phone,
   ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   BriefcaseBusiness,
   ScanSearch,
   LockKeyhole,
   Sparkles,
+  FileText,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
 
 const scanTypes = [
   {
@@ -45,15 +48,17 @@ const scanTypes = [
   {
     icon: Phone,
     title: "Phone numbers",
-    description: "Look for reported or suspicious numbers.",
+    description: "Check number patterns and suspicious context clues.",
   },
 ];
 
 const Home = () => {
+  const { user } = useAuth();
+
   return (
-    <div>
+    <main className="home-page">
       {/* HERO */}
-      <section className="hero">
+      <section className="hero landing-hero">
         <div className="hero-glow hero-glow-one" />
         <div className="hero-glow hero-glow-two" />
 
@@ -87,6 +92,21 @@ const Home = () => {
               </Link>
             </div>
 
+            <div className="hero-account-actions">
+              {user ? (
+                <Link to="/dashboard">
+                  Open your security dashboard
+                  <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login">Sign in</Link>
+                  <span>New to ScamShield?</span>
+                  <Link to="/register">Create an account</Link>
+                </>
+              )}
+            </div>
+
             <div className="hero-trust">
               <div className="trust-item">
                 <CheckCircle2 size={17} />
@@ -100,7 +120,7 @@ const Home = () => {
 
               <div className="trust-item">
                 <CheckCircle2 size={17} />
-                Built for everyday users
+                Privacy-conscious by design
               </div>
             </div>
           </div>
@@ -110,8 +130,8 @@ const Home = () => {
             <div className="scanner-card">
               <div className="scanner-card-header">
                 <div>
-                  <span className="scanner-label">Quick check</span>
-                  <h2>What looks suspicious?</h2>
+                  <span className="scanner-label">SCAMSHIELD / SAMPLE REVIEW</span>
+                  <h2>See the signals clearly.</h2>
                 </div>
 
                 <div className="scanner-secure-icon">
@@ -119,28 +139,73 @@ const Home = () => {
                 </div>
               </div>
 
-              <div className="scanner-input">
-                <div className="scanner-input-placeholder">
-                  <ScanSearch size={19} />
-                  <span>
-                    Paste a message, URL or suspicious content...
-                  </span>
+              <div className="landing-sample-message">
+                <div className="landing-sample-meta">
+                  <span>MESSAGE SAMPLE</span>
+                  <span>Not a live scan</span>
+                </div>
+                <p>
+                  “Your job is guaranteed. Pay the registration fee today to
+                  secure your offer.”
+                </p>
+                <div className="landing-signal-tags">
+                  <span>Upfront fee</span>
+                  <span>Urgency</span>
                 </div>
               </div>
 
               <Link to="/scan" className="scanner-button">
-                Analyze safely
+                Open the scanner
                 <ArrowRight size={17} />
               </Link>
 
               <div className="scanner-note">
                 <ShieldAlert size={15} />
-                We explain the warning signs instead of just saying
-                "scam".
+                Understand the warning signs behind every assessment.
               </div>
             </div>
-            
+
+            <div className="floating-result" aria-label="Sample high-risk assessment">
+              <span className="floating-result-icon">
+                <ShieldAlert size={17} />
+              </span>
+              <div>
+                <span>Sample assessment</span>
+                <strong>Upfront fee detected</strong>
+              </div>
+              <span className="floating-score">!</span>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section className="landing-proofbar" aria-label="ScamShield capabilities">
+        <div className="landing-proof-item">
+          <span className="landing-proof-icon">
+            <ScanSearch size={19} />
+          </span>
+          <span>
+            <strong>6 scan categories</strong>
+            <small>From messages to job offers</small>
+          </span>
+        </div>
+        <div className="landing-proof-item">
+          <span className="landing-proof-icon">
+            <ShieldCheck size={19} />
+          </span>
+          <span>
+            <strong>Explainable signals</strong>
+            <small>See what influenced the result</small>
+          </span>
+        </div>
+        <div className="landing-proof-item">
+          <span className="landing-proof-icon">
+            <FileText size={19} />
+          </span>
+          <span>
+            <strong>Private PDF review</strong>
+            <small>PDF stays local; extracted text is not retained</small>
+          </span>
         </div>
       </section>
 
@@ -291,7 +356,7 @@ const Home = () => {
 
               <li>
                 <CheckCircle2 size={19} />
-                Option to report suspicious content
+                Privacy-conscious scan history with account sync
               </li>
             </ul>
 
@@ -304,24 +369,24 @@ const Home = () => {
           <div className="result-card">
             <div className="result-card-top">
               <div>
-                <span className="result-label">Example result</span>
+                <span className="result-label">Illustrative example · 6 signals</span>
                 <h3>Suspicious message</h3>
               </div>
 
               <div className="risk-pill high">
-                HIGH RISK
+                CRITICAL
               </div>
             </div>
 
             <div className="risk-score-row">
               <div className="risk-score">
-                <strong>87</strong>
+                <strong>100</strong>
                 <span>/ 100</span>
               </div>
 
               <div className="risk-description">
                 <span>Risk level</span>
-                <strong>High</strong>
+                <strong>Critical</strong>
               </div>
             </div>
 
@@ -340,8 +405,6 @@ const Home = () => {
                   The message pressures you to act immediately.
                 </p>
               </div>
-
-              <span>+20</span>
             </div>
 
             <div className="finding">
@@ -356,8 +419,6 @@ const Home = () => {
                   private.
                 </p>
               </div>
-
-              <span>+25</span>
             </div>
 
             <div className="finding">
@@ -372,8 +433,6 @@ const Home = () => {
                   organization.
                 </p>
               </div>
-
-              <span>+22</span>
             </div>
 
             <div className="recommendation">
@@ -406,14 +465,21 @@ const Home = () => {
               </p>
             </div>
 
-            <Link to="/scan" className="btn btn-light">
-              Start a check
-              <ArrowRight size={18} />
-            </Link>
+            <div className="cta-actions">
+              <Link to="/scan" className="btn btn-light">
+                Start a check
+                <ArrowRight size={18} />
+              </Link>
+              {!user && (
+                <Link to="/register" className="cta-account-link">
+                  Create an account
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 

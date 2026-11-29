@@ -10,9 +10,12 @@ router.get("/", (_req, res) => {
   return res.status(200).json({
     success: true,
     message: "ScamShield API is running",
-    database: databaseConnected
-      ? "connected"
-      : "disconnected",
+    api: {
+      status: "running",
+    },
+    database: {
+      status: databaseConnected ? "connected" : "unavailable",
+    },
     timestamp: new Date().toISOString()
   });
 });

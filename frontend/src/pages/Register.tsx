@@ -11,7 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -227,8 +227,8 @@ export default function Register() {
           </span>
 
           <span>
-            I agree to the ScamShield terms and understand
-            that scan results are informational.
+            I understand scan results are informational and do not guarantee
+            that content is safe.
           </span>
         </label>
 

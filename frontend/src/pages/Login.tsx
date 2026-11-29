@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +35,7 @@ export default function Login() {
     try {
       await login(email, password);
 
-      navigate("/scan", { replace: true });
+      navigate("/", { replace: true });
     } catch (error) {
       setError(
         error instanceof Error

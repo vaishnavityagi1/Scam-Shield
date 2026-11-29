@@ -86,10 +86,10 @@ const Safety = () => {
 
                   <p>{guide.description}</p>
 
-                  <button className="card-link">
-                    Learn more
+                  <Link to="/scan" className="card-link">
+                    Open scanner
                     <ArrowRight size={15} />
-                  </button>
+                  </Link>
                 </article>
               );
             })}

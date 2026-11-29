@@ -5,6 +5,8 @@ import rateLimit from "express-rate-limit";
 
 import authRoutes from "./routes/auth.routes";
 import healthRoutes from "./routes/health.routes";
+import scanRoutes from "./routes/scan.routes";
+import { requireDatabase } from "./middleware/database.middleware";
 
 import {
   notFound,
@@ -19,7 +21,20 @@ app.use(helmet());
 // Frontend connection
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin(origin, callback) {
+      const configuredOrigin =
+        process.env.CLIENT_URL || "http://localhost:5173";
+      const isLocalDevelopmentOrigin =
+        process.env.NODE_ENV !== "production" &&
+        Boolean(origin && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin));
+
+      if (!origin || origin === configuredOrigin || isLocalDevelopmentOrigin) {
+        callback(null, true);
+        return;
+      }
+
+      callback(null, false);
+    },
     methods: ["GET", "POST", "PATCH", "DELETE"],
     allowedHeaders: [
       "Content-Type",
@@ -29,7 +44,7 @@ app.use(
 );
 
 // Request body parsing
-app.use(express.json({ limit: "20kb" }));
+app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({
   extended: true,
   limit: "20kb"
@@ -51,7 +66,8 @@ app.use("/api", apiLimiter);
 
 // API routes
 app.use("/api/health", healthRoutes);
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", requireDatabase, authRoutes);
+app.use("/api/scans", requireDatabase, scanRoutes);
 
 // Error handling
 app.use(notFound);

@@ -40,3 +40,11 @@ Desktop.ini
 .nyc_output/
 .cache/
 .eslintcache
+
+# Temporary project backups and accidental files
+*.backup
+*.length
+frontend/.codex-backup-*/
+frontend/.tsupgrader/
+backend/node_backup_empty
+backend/nslookup

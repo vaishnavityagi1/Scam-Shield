@@ -38,21 +38,19 @@ const Footer = () => {
           </div>
 
           <div className="footer-column">
-            <h3>Company</h3>
-
+            <h3>Workspace</h3>
             <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
-            <Link to="/privacy">Privacy</Link>
+            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/history">Scan history</Link>
           </div>
 
           <div className="footer-column">
             <h3>Resources</h3>
-
             <Link to="/safety">Scam guides</Link>
-            <Link to="/reports">Report a scam</Link>
+            <Link to="/how-it-works">How it works</Link>
 
             <a
-              href="https://github.com"
+              href="https://github.com/vaishnavityagi1/Scam-Shield"
               target="_blank"
               rel="noreferrer"
             >
