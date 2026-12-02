@@ -1,3 +1,4 @@
+
 services:
   - type: web
     name: vaishnavityagi1-scamshield-api
@@ -22,9 +23,8 @@ services:
           name: vaishnavityagi1-scamshield-frontend
           property: host
 
-  - type: web
+  - type: static
     name: vaishnavityagi1-scamshield-frontend
-    runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
