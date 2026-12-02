@@ -26,8 +26,13 @@ app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      const configuredOrigin =
+      const configuredClientUrl =
         process.env.CLIENT_URL || "http://localhost:5173";
+      // Render Blueprint references expose a service hostname without a scheme.
+      const configuredOrigin = configuredClientUrl.startsWith("http://") ||
+        configuredClientUrl.startsWith("https://")
+        ? new URL(configuredClientUrl).origin
+        : `https://${configuredClientUrl}`;
       const isLocalDevelopmentOrigin =
         process.env.NODE_ENV !== "production" &&
         Boolean(origin && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin));

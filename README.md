@@ -17,29 +17,18 @@ Submitted messages and extracted PDF text are analyzed but not persisted. Scan h
 
 Completed scans can be downloaded as ScamShield-branded PDF reports from the scanner results and saved scan details. Reports include the scan date, type, risk assessment, detected signals, explanation, recommendations, and PDF filename when available. Submitted messages and extracted PDF contents are not included.
 
-## Production deployment
+## Production deployment on Render
 
-### Backend on Render
+The repository-root `render.yaml` defines both services, their build commands, the API health check, the React Router rewrite, and the API/frontend URL links. To deploy:
 
-- Create a **Web Service** from this repository and set its root directory to `backend`.
-- Build command: `npm ci --include=dev && npm run build`
-- Start command: `npm start`
-- Health check path: `/api/health`
-- Configure `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` in the Render dashboard. Render supplies `PORT`.
-- Set `CLIENT_URL` to the exact HTTPS origin used by the production frontend. Generate a strong, unique `JWT_SECRET`; do not commit it.
-- The backend currently issues JWTs with a fixed seven-day expiry; `JWT_EXPIRES_IN` is not a supported setting.
+1. Push this project to `vaishnavityagi1/Scam-Shield` and make sure the changes are on the branch you want to deploy.
+2. In Render, choose **New > Blueprint**, connect that exact GitHub repository, and select the deployment branch. Keep the Blueprint path at `render.yaml` in the repository root, then apply the Blueprint.
+3. When Render prompts for `MONGODB_URI`, enter the MongoDB Atlas connection string in Render's private environment settings. Do not add it to GitHub or any `VITE_` variable. Make sure Atlas Network Access permits connections from the Render backend.
+4. Wait for the backend and static site to finish deploying. The Blueprint generates `JWT_SECRET` and wires the frontend host into backend CORS and the backend host into the frontend API URL.
+5. Open the backend service's `/api/health` URL. Confirm both `api.status` and `database.status` report `running` and `connected`, then load the frontend and try registration/login and a saved scan.
 
-The health endpoint reports the database state in its JSON response. Confirm `database.status` is `connected`; an HTTP 200 alone confirms only that the API process is responding.
+The backend service uses root directory `backend`, build command `npm ci --include=dev && npm run build`, start command `npm start`, and health check `/api/health`. The static site uses root directory `frontend`, build command `npm ci && npm run build`, and publish directory `dist`. The Blueprint pins Node.js 22.12.0 for both builds.
 
-### Frontend on Vercel
+Render supplies `PORT`. `CLIENT_URL` and `VITE_API_URL` are connected to the other service by the Blueprint; the code accepts Render's scheme-less host reference and adds HTTPS and `/api` as needed. Do not set `VITE_DEMO_AUTH=true` in production; it is a development-only option and is not real backend authentication.
 
-- Import the repository and set the project root directory to `frontend`.
-- Use the Vite framework preset, build command `npm run build`, and output directory `dist`.
-- Set `VITE_API_URL` to the Render API base URL, including `/api` (for example, `https://<your-render-service>.onrender.com/api`).
-- Do not set `VITE_DEMO_AUTH=true` in production. It is a development-only frontend option and is not real backend authentication.
-
-`frontend/vercel.json` rewrites direct route requests to the React app entry point so refreshes on routes such as `/login` and `/dashboard` work.
-
-### MongoDB Atlas
-
-Use the MongoDB connection string as the Render-only `MONGODB_URI` setting. Create a database user with only the permissions the app needs, and allow connections from the Render service's outbound IP ranges in the Atlas Network Access list. Never put MongoDB credentials or `JWT_SECRET` in Vercel variables or any `VITE_` variable.
+The backend currently issues JWTs with a fixed seven-day expiry; `JWT_EXPIRES_IN` is not a supported setting. The health endpoint can return HTTP 200 while MongoDB is unavailable, so check `database.status` before treating deployment as ready. Never commit MongoDB credentials or `JWT_SECRET`, and never put either in a `VITE_` variable.

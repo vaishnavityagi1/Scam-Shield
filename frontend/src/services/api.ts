@@ -2,10 +2,17 @@
 import type { ScanHistoryRecord, ScanType } from "./scanHistory";
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-const API_URL = (
-  configuredApiUrl ||
-  (import.meta.env.DEV ? "http://localhost:5000/api" : "")
-).replace(/\/+$/, "");
+const configuredApiBase = configuredApiUrl
+  ? (/^https?:\/\//i.test(configuredApiUrl)
+      ? configuredApiUrl
+      : `https://${configuredApiUrl}`)
+  : (import.meta.env.DEV ? "http://localhost:5000/api" : "");
+const normalizedApiBase = configuredApiBase.replace(/\/+$/, "");
+const API_URL = normalizedApiBase && /\/api$/i.test(normalizedApiBase)
+  ? normalizedApiBase
+  : normalizedApiBase
+    ? `${normalizedApiBase}/api`
+    : "";
 export const MAX_SCAN_TEXT_LENGTH = 50_000;
 
 export interface AuthUser {
