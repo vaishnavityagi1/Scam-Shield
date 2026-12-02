@@ -2,17 +2,39 @@
 import type { ScanHistoryRecord, ScanType } from "./scanHistory";
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const productionApiFallback =
+  "https://vaishnavityagi1-scamshield-api.onrender.com/api";
 const configuredApiBase = configuredApiUrl
   ? (/^https?:\/\//i.test(configuredApiUrl)
       ? configuredApiUrl
       : `https://${configuredApiUrl}`)
-  : (import.meta.env.DEV ? "http://localhost:5000/api" : "");
+  : (import.meta.env.DEV
+      ? "http://localhost:5000/api"
+      : productionApiFallback);
 const normalizedApiBase = configuredApiBase.replace(/\/+$/, "");
 const API_URL = normalizedApiBase && /\/api$/i.test(normalizedApiBase)
   ? normalizedApiBase
   : normalizedApiBase
     ? `${normalizedApiBase}/api`
     : "";
+const API_CONFIGURATION_ERROR = (() => {
+  if (!API_URL) return "VITE_API_URL must be configured for this deployment.";
+  if (import.meta.env.DEV) return "";
+
+  try {
+    const apiUrl = new URL(API_URL);
+    if (apiUrl.protocol !== "https:") {
+      return "VITE_API_URL must use HTTPS in production. Set it to your Render backend URL and redeploy the frontend.";
+    }
+    if (["localhost", "127.0.0.1", "::1", "[::1]"].includes(apiUrl.hostname)) {
+      return "VITE_API_URL points to localhost, which visitors cannot reach. Set it to the public Render backend URL and redeploy the frontend.";
+    }
+  } catch {
+    return "VITE_API_URL is not a valid URL. Set it to the public Render backend URL and redeploy the frontend.";
+  }
+
+  return "";
+})();
 export const MAX_SCAN_TEXT_LENGTH = 50_000;
 
 export interface AuthUser {
@@ -106,8 +128,8 @@ async function request<T>(
   options: RequestInit = {},
   token?: string
 ): Promise<T> {
-  if (!API_URL) {
-    throw new Error("VITE_API_URL must be configured for this deployment.");
+  if (API_CONFIGURATION_ERROR) {
+    throw new Error(API_CONFIGURATION_ERROR);
   }
 
   let response: Response;

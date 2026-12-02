@@ -13,6 +13,21 @@ import {
   errorHandler
 } from "./middleware/error.middleware";
 
+const normalizeOrigin = (value: string): string | undefined => {
+  const trimmedValue = value.trim();
+  if (!trimmedValue) return undefined;
+
+  const urlValue = /^https?:\/\//i.test(trimmedValue)
+    ? trimmedValue
+    : `https://${trimmedValue}`;
+
+  try {
+    return new URL(urlValue).origin;
+  } catch {
+    return undefined;
+  }
+};
+
 const app = express();
 
 if (process.env.NODE_ENV === "production") {
@@ -26,18 +41,18 @@ app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      const configuredClientUrl =
-        process.env.CLIENT_URL || "http://localhost:5173";
-      // Render Blueprint references expose a service hostname without a scheme.
-      const configuredOrigin = configuredClientUrl.startsWith("http://") ||
-        configuredClientUrl.startsWith("https://")
-        ? new URL(configuredClientUrl).origin
-        : `https://${configuredClientUrl}`;
+      // Render Blueprint references can be bare hostnames or full URLs.
+      const configuredOrigins = (
+        process.env.CLIENT_URL || "http://localhost:5173"
+      )
+        .split(",")
+        .map(normalizeOrigin)
+        .filter((value): value is string => Boolean(value));
       const isLocalDevelopmentOrigin =
         process.env.NODE_ENV !== "production" &&
         Boolean(origin && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin));
 
-      if (!origin || origin === configuredOrigin || isLocalDevelopmentOrigin) {
+      if (!origin || configuredOrigins.includes(origin) || isLocalDevelopmentOrigin) {
         callback(null, true);
         return;
       }
