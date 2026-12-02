@@ -19,12 +19,13 @@ services:
         sync: false
       - key: CLIENT_URL
         fromService:
-          type: static
+          type: web
           name: vaishnavityagi1-scamshield-frontend
           property: host
 
-  - type: static
+  - type: web
     name: vaishnavityagi1-scamshield-frontend
+    runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
