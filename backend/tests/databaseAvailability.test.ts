@@ -43,6 +43,22 @@ test("health reports API and database status separately", async () => {
   assert.equal(body.database.status, "unavailable");
 });
 
+test("health reports the database as connected when Mongoose is connected", async () => {
+  const originalReadyState = mongoose.connection.readyState;
+  mongoose.connection.readyState = 1;
+
+  try {
+    const response = await fetch(`${baseUrl}/api/health`);
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.api.status, "running");
+    assert.equal(body.database.status, "connected");
+  } finally {
+    mongoose.connection.readyState = originalReadyState;
+  }
+});
+
 test("registration and login return 503 when MongoDB is unavailable", async () => {
   for (const endpoint of ["/api/auth/register", "/api/auth/login"]) {
     const response = await fetch(`${baseUrl}${endpoint}`, {
@@ -94,4 +110,55 @@ test("allows only configured or local development origins", async (t) => {
 
     assert.equal(response.headers.get("access-control-allow-origin"), null);
   });
+});
+
+test("allows the exact configured production frontend origin", async () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalClientUrl = process.env.CLIENT_URL;
+  const productionOrigin = "https://scamshield.example";
+
+  process.env.NODE_ENV = "production";
+  process.env.CLIENT_URL = productionOrigin;
+
+  try {
+    const allowedResponse = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: productionOrigin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+      },
+    });
+
+    assert.equal(allowedResponse.status, 204);
+    assert.equal(
+      allowedResponse.headers.get("access-control-allow-origin"),
+      productionOrigin
+    );
+
+    const rejectedResponse = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://untrusted.example.invalid",
+        "Access-Control-Request-Method": "POST",
+      },
+    });
+
+    assert.equal(
+      rejectedResponse.headers.get("access-control-allow-origin"),
+      null
+    );
+  } finally {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+
+    if (originalClientUrl === undefined) {
+      delete process.env.CLIENT_URL;
+    } else {
+      process.env.CLIENT_URL = originalClientUrl;
+    }
+  }
 });

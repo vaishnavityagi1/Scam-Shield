@@ -22,7 +22,7 @@ const startServer = async (): Promise<void> => {
   console.log("About to call app.listen()");
 
   const server = app.listen(PORT, () => {
-    console.log(`ScamShield API running at http://localhost:${PORT}`);
+    console.log(`ScamShield API listening on port ${PORT}`);
     console.log("SERVER LISTENING:", server.listening);
   });
 

@@ -8,7 +8,7 @@ import { Link, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 export default function AuthLayout() {
-  const { token, loading, sessionRestoreError } = useAuth();
+  const { token, loading, isDemoMode, sessionRestoreError } = useAuth();
 
   return (
     <div className="auth-page">
@@ -89,12 +89,12 @@ export default function AuthLayout() {
         </section>
 
         <div className="auth-form-column">
-          {token && loading && (
+          {!isDemoMode && token && loading && (
             <p className="auth-form-footnote" role="status">
               Checking your saved sign-in…
             </p>
           )}
-          {sessionRestoreError && (
+          {!isDemoMode && sessionRestoreError && (
             <p className="auth-form-footnote" role="status">
               {sessionRestoreError}
             </p>

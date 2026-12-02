@@ -32,10 +32,22 @@ export default function Login() {
     const email = String(formData.get("email") || "").trim();
     const password = String(formData.get("password") || "");
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Enter a valid email address.");
+      setLoading(false);
+      return;
+    }
+
+    if (!password) {
+      setError("Enter your password.");
+      setLoading(false);
+      return;
+    }
+
     try {
       await login(email, password);
 
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       setError(
         error instanceof Error

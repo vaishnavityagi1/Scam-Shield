@@ -246,7 +246,7 @@ function getDetectedSignalIcon(signal: string) {
 }
 
 function Scan() {
-  const { token } = useAuth();
+  const { token, isDemoMode } = useAuth();
 
   const [selectedType, setSelectedType] = useState<ScanType>("message");
 
@@ -526,7 +526,11 @@ function Scan() {
 
           <div className="scanner-security-badge">
             <ShieldCheck size={16} />
-            {token ? "Account scan history" : "Guest scan"}
+            {isDemoMode
+              ? "Local history"
+              : token
+                ? "Account scan history"
+                : "Guest scan"}
           </div>
         </div>
 
@@ -728,15 +732,17 @@ function Scan() {
 
               <span className="scanner-hint">
                 <ShieldCheck size={16} />
-                {token ? (
-                  "Scan analysis is saved to your account. Original content is saved only if you opt in."
-                ) : (
-                  <>
-                    Guest scans stay in this browser.{" "}
-                    <Link to="/login">Sign in</Link> to sync scan history.
-                    Original content is not saved.
-                  </>
-                )}
+                {isDemoMode
+                  ? "Original content is not saved."
+                  : token
+                    ? "Scan analysis is saved to your account. Original content is saved only if you opt in."
+                    : (
+                      <>
+                        Guest scans stay in this browser.{" "}
+                        <Link to="/login">Sign in</Link> to sync scan history.
+                        Original content is not saved.
+                      </>
+                    )}
               </span>
 
               <button
@@ -818,9 +824,11 @@ function Scan() {
                 <span />
                 {localFallbackNotice
                   ? "Local scan · Not saved to account"
-                  : token
-                    ? "Saved to your account"
-                    : "Guest, local rule-based review"}
+                  : isDemoMode
+                    ? "Local rule-based review"
+                    : token
+                      ? "Saved to your account"
+                      : "Guest, local rule-based review"}
               </span>
             </div>
 
@@ -890,7 +898,7 @@ function Scan() {
             )}
 
             <p className="result-disclaimer">
-              This is a rule-based demonstration, not a verified scam detection
+              This is a rule-based analysis, not a verified scam detection
               service. A low score does not guarantee safety.
             </p>
 

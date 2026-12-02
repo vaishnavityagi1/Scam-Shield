@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import Footer from "./Footer";
 
@@ -42,10 +42,27 @@ const pageTitles: Record<string, string> = {
 export default function AppShell({ children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  const { user, token, loading, sessionRestoreError, logout } = useAuth();
+  const navigate = useNavigate();
+  const {
+    user,
+    token,
+    loading,
+    isDemoMode,
+    isDemoSession,
+    sessionRestoreError,
+    logout,
+  } = useAuth();
   const pageTitle = pageTitles[location.pathname] ?? "ScamShield workspace";
 
   const closeSidebar = () => setSidebarOpen(false);
+  const handleLogout = () => {
+    logout();
+    closeSidebar();
+
+    if (isDemoSession) {
+      navigate("/login", { replace: true });
+    }
+  };
 
   return (
     <div className="workspace-shell">
@@ -108,15 +125,12 @@ export default function AppShell({ children }: AppShellProps) {
               </span>
               <span className="account-copy">
                 <strong>{user.name}</strong>
-                <small>Signed in</small>
+                <small>{isDemoSession ? "Local account" : "Signed in"}</small>
               </span>
               <button
                 className="account-action"
                 type="button"
-                onClick={() => {
-                  logout();
-                  closeSidebar();
-                }}
+                onClick={handleLogout}
                 aria-label="Sign out"
                 title="Sign out"
               >
@@ -174,7 +188,7 @@ export default function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="workspace-topbar-actions">
-            {!user && !token && (
+            {!user && (!token || isDemoMode) && (
               <div className="topbar-guest-actions">
                 <Link to="/login" className="topbar-auth-link">
                   Sign in
@@ -184,16 +198,16 @@ export default function AppShell({ children }: AppShellProps) {
                 </Link>
               </div>
             )}
-            <span className="local-engine-status" role="status" aria-live="polite">
-              <span />
-              {token
-                ? loading
+            {token && (
+              <span className="local-engine-status" role="status" aria-live="polite">
+                <span />
+                {loading
                   ? "Checking account…"
                   : sessionRestoreError
                     ? "Account sync unavailable"
-                    : "Account sync ready"
-                : "Local analysis ready"}
-            </span>
+                    : "Account sync ready"}
+              </span>
+            )}
             <Link to="/scan" className="topbar-scan-link">
               <ScanSearch size={17} />
               <span>New scan</span>

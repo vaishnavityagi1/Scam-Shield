@@ -22,7 +22,7 @@ export default function Register() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, isDemoMode } = useAuth();
 
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
@@ -65,7 +65,7 @@ export default function Register() {
     try {
       await register(name, email, password);
 
-      navigate("/scan", { replace: true });
+      navigate(isDemoMode ? "/dashboard" : "/scan", { replace: true });
     } catch (error) {
       setError(
         error instanceof Error

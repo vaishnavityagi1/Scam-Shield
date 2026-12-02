@@ -72,7 +72,7 @@ function isRecordMatch(
 const PAGE_SIZE = 20;
 
 export default function History() {
-  const { token, user, loading: authLoading } = useAuth();
+  const { token, user, isDemoMode, loading: authLoading } = useAuth();
 
   const [history, setHistory] = useState<ScanHistoryRecord[]>([]);
   const [historySource, setHistorySource] = useState<"account" | "local" | null>(
@@ -436,7 +436,7 @@ export default function History() {
         </div>
       )}
 
-      {!token && !authLoading && (
+      {!token && !authLoading && !isDemoMode && (
         <div className="history-notice history-guest-notice">
           <ShieldCheck size={18} />
           Guest history is stored only in this browser.{" "}
@@ -801,7 +801,9 @@ export default function History() {
 
         {token
           ? "Original submitted content is stored only when you explicitly opt in for an individual scan. Delete the scan record to remove its saved content."
-          : "Guest history is stored in this browser only. Original submitted content is never saved."}
+          : isDemoMode
+            ? "History stays in this browser. Original submitted content is never saved."
+            : "Guest history is stored in this browser only. Original submitted content is never saved."}
       </p>
 
       {isDetailOpen && (
